@@ -1,5 +1,5 @@
 .env
-vendor/
+/vendor/
 application/cache/*
 !application/cache/.gitkeep
 !application/cache/index.html
