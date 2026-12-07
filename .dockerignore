@@ -1,0 +1,7 @@
+.git/
+.env
+vendor/
+deploy/backups/*.sql*
+deploy/falhou
+deploy/historico.log
+*.tar.gz

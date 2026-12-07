@@ -1,0 +1,7 @@
+# Manifesto declarativo por unidade de saúde (modelo Pull GitOps)
+unidades:
+  unidade-teste:
+    imagem: sis-stock-mini
+    versao: v1.0.0
+    digest: ""
+    porta: 8095

@@ -1,0 +1,16 @@
+{
+  "name": "misau-dis/sis-stock-mini",
+  "description": "Mini-aplicacao CodeIgniter 3 (PHP 7.0) para validacao do modelo unificado de deploy SIS-H / SISLAB.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=7.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^6.5"
+  },
+  "scripts": {
+    "lint": "find application tests -name '*.php' -exec php -l {} \\;",
+    "test": "phpunit --configuration phpunit.xml"
+  }
+}

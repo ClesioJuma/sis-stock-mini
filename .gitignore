@@ -1,0 +1,14 @@
+.env
+vendor/
+application/cache/*
+!application/cache/.gitkeep
+!application/cache/index.html
+application/logs/*
+!application/logs/.gitkeep
+!application/logs/index.html
+deploy/backups/*.sql
+deploy/backups/*.sql.gz
+deploy/falhou
+deploy/historico.log
+*.tar.gz
+.DS_Store
