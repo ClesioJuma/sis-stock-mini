@@ -63,7 +63,7 @@
                     </div>
                     <div class="form-group" style="margin-right:8px;margin-bottom:8px;">
                         <label class="sr-only" for="batch_code">Lote</label>
-                        <input type="text" class="form-control" id="batch_code" name="batch_code" placeholder="Código Lote (ex.: LOTE-SYN-004)" required maxlength="50">
+                        <input type="text" class="form-control" id="batch_code" name="batch_code" value="LOTE-SYN-<?php echo date('His'); ?>" placeholder="Código Lote (ex.: LOTE-SYN-004)" required maxlength="50">
                     </div>
                     <div class="form-group" style="margin-right:8px;margin-bottom:8px;">
                         <label class="sr-only" for="quantity">Quantidade</label>
