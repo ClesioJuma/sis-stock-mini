@@ -1,7 +1,6 @@
-# Manifesto declarativo por unidade de saúde (modelo Pull GitOps)
 unidades:
   unidade-teste:
-    imagem: sis-stock-mini
-    versao: v1.0.0
-    digest: ""
+    imagem: ghcr.io/clesiojuma/sis-stock-mini
+    versao: v1.0.1
+    digest: "sha256:e37de1d457c4b145e9dcd81740bb701addb7ce38592a13645e8537119395debc"
     porta: 8095
