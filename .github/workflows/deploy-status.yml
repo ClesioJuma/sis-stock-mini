@@ -96,16 +96,40 @@ jobs:
           lines.append("")
 
           doc_path.write_text("\n".join(lines), encoding="utf-8")
+
+          readme_path = Path("README.md")
+          if readme_path.exists():
+              readme_text = readme_path.read_text(encoding="utf-8")
+              start_tag = "<!-- DEPLOY_STATUS_START -->"
+              end_tag = "<!-- DEPLOY_STATUS_END -->"
+              if start_tag in readme_text and end_tag in readme_text:
+                  block_lines = [
+                      start_tag,
+                      "## Estado dos Deploys em Produção",
+                      "",
+                      "| Unidade | Versão em Uso | Estado | Data / Hora | Autor | Modo | Backup Pré-Migração |",
+                      "|---|---|---|---|---|---|---|",
+                  ]
+                  for k in sorted(current_rows.keys()):
+                      block_lines.append(current_rows[k])
+                  block_lines.extend([
+                      "",
+                      "Histórico completo em [docs/DEPLOY_STATUS.md](docs/DEPLOY_STATUS.md).",
+                      end_tag,
+                  ])
+                  before = readme_text.split(start_tag, 1)[0]
+                  after = readme_text.split(end_tag, 1)[1]
+                  readme_path.write_text(before + "\n".join(block_lines) + after, encoding="utf-8")
           PY
 
       - name: Commit and push updated status
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet docs/DEPLOY_STATUS.md; then
+          if git diff --quiet docs/DEPLOY_STATUS.md README.md; then
             echo "No changes to commit."
             exit 0
           fi
-          git add docs/DEPLOY_STATUS.md
+          git add docs/DEPLOY_STATUS.md README.md
           git commit -m "docs(deploy): update status for ${{ github.event.client_payload.unit }} (${{ github.event.client_payload.status }})"
           git push

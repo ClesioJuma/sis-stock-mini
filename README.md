@@ -2,6 +2,16 @@
 
 Mini-aplicação de controlo de lotes de medicamentos construída com a mesma stack do **SIS-H** (**PHP 7.0 + CodeIgniter 3 + MySQL 8 + Bootstrap 3/jQuery locais**), desenhada para testar de ponta a ponta os **7 pilares da proposta de deploy unificado (SIS-H / SISLAB)**.
 
+<!-- DEPLOY_STATUS_START -->
+## Estado dos Deploys em Produção
+
+| Unidade | Versão em Uso | Estado | Data / Hora | Autor | Modo | Backup Pré-Migração |
+|---|---|---|---|---|---|---|
+| *(aguarda primeiro reporte)* | - | - | - | - | - | - |
+
+Histórico completo em [docs/DEPLOY_STATUS.md](docs/DEPLOY_STATUS.md).
+<!-- DEPLOY_STATUS_END -->
+
 ## Os 7 pilares implementados
 
 1. **Docker (zero build no servidor):** `Dockerfile` (`php:7.0-apache` com `archive.debian.org`), imagem construída no CI ou localmente com `APP_VERSION`.

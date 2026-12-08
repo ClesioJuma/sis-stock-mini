@@ -105,7 +105,7 @@ report_github_deployment() {
         -H "Authorization: Bearer ${GITHUB_DEPLOY_TOKEN}" \
         -H "Accept: application/vnd.github+json" \
         -H "Content-Type: application/json" \
-        -d "{\"state\":\"${gh_state}\",\"description\":\"${desc}\",\"environment\":\"${unit}\"}" \
+        -d "{\"state\":\"${gh_state}\",\"description\":\"${desc}\",\"environment\":\"${unit}\",\"log_url\":\"https://github.com/${repo}\"}" \
         "https://api.github.com/repos/${repo}/deployments/${dep_id}/statuses" >/dev/null 2>&1 || true
 
     local ts_human
