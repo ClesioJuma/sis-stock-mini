@@ -35,6 +35,80 @@ log_msg() {
     printf '[agent %s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >&2
 }
 
+report_github_deployment() {
+    local unit="$1"
+    local target="$2"
+    local status="$3"
+
+    if [[ -z "${GITHUB_DEPLOY_TOKEN:-}" ]]; then
+        return 0
+    fi
+
+    local repo="${GITHUB_REPO:-}"
+    if [[ -z "$repo" ]]; then
+        local remote_url
+        remote_url="$(git -C "${ROOT_DIR}" remote get-url origin 2>/dev/null || true)"
+        if [[ -n "$remote_url" ]]; then
+            repo="$(printf '%s' "$remote_url" | sed -E 's#^(https?://[^/]+/|git@[^:]+:)##; s#\.git$##')"
+        fi
+    fi
+
+    if [[ -z "$repo" ]]; then
+        return 0
+    fi
+
+    local marker_file="${SCRIPT_DIR}/.last_reported_${unit}"
+    local current_val="${target}|${status}"
+    local last_val=""
+    if [[ -f "$marker_file" ]]; then
+        last_val="$(cat "$marker_file" 2>/dev/null || true)"
+    fi
+    if [[ "$current_val" == "$last_val" ]]; then
+        return 0
+    fi
+
+    local gh_state="failure"
+    case "$status" in
+        OK)
+            gh_state="success"
+            ;;
+        BLOCKED_*)
+            gh_state="error"
+            ;;
+        *)
+            gh_state="failure"
+            ;;
+    esac
+
+    local ref
+    ref="$(git -C "${ROOT_DIR}" rev-parse HEAD 2>/dev/null || printf 'main')"
+    local desc
+    desc="$(printf 'unit=%s target=%s status=%s' "$unit" "$target" "$status" | cut -c1-140)"
+
+    local dep_resp
+    dep_resp="$(curl -sS --max-time 10 -X POST \
+        -H "Authorization: Bearer ${GITHUB_DEPLOY_TOKEN}" \
+        -H "Accept: application/vnd.github+json" \
+        -H "Content-Type: application/json" \
+        -d "{\"ref\":\"${ref}\",\"environment\":\"${unit}\",\"auto_merge\":false,\"required_contexts\":[],\"description\":\"${desc}\"}" \
+        "https://api.github.com/repos/${repo}/deployments" 2>/dev/null || true)"
+
+    local dep_id
+    dep_id="$(printf '%s' "$dep_resp" | grep -oE '"id":[[:space:]]*[0-9]+' | head -n1 | grep -oE '[0-9]+' || true)"
+    if [[ -z "$dep_id" ]]; then
+        return 0
+    fi
+
+    curl -sS --max-time 10 -X POST \
+        -H "Authorization: Bearer ${GITHUB_DEPLOY_TOKEN}" \
+        -H "Accept: application/vnd.github+json" \
+        -H "Content-Type: application/json" \
+        -d "{\"state\":\"${gh_state}\",\"description\":\"${desc}\",\"environment\":\"${unit}\"}" \
+        "https://api.github.com/repos/${repo}/deployments/${dep_id}/statuses" >/dev/null 2>&1 || true
+
+    printf '%s' "$current_val" > "$marker_file" 2>/dev/null || true
+}
+
 append_history() {
     local unit="$1"
     local mode="$2"
@@ -43,6 +117,7 @@ append_history() {
     local backup="${5:-none}"
     printf '%s | unit=%s | mode=%s | target=%s | status=%s | backup=%s\n' \
         "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$unit" "$mode" "$target" "$status" "$backup" >> "${HISTORY_FILE}"
+    report_github_deployment "$unit" "$target" "$status" || true
 }
 
 read_unit_field() {

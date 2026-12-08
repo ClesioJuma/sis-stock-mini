@@ -10,5 +10,6 @@ deploy/backups/*.sql
 deploy/backups/*.sql.gz
 deploy/falhou
 deploy/historico.log
+deploy/.last_reported_*
 *.tar.gz
 .DS_Store
