@@ -39,6 +39,8 @@ report_github_deployment() {
     local unit="$1"
     local target="$2"
     local status="$3"
+    local mode="${4:-sync}"
+    local backup="${5:-none}"
 
     if [[ -z "${GITHUB_DEPLOY_TOKEN:-}" ]]; then
         return 0
@@ -106,6 +108,20 @@ report_github_deployment() {
         -d "{\"state\":\"${gh_state}\",\"description\":\"${desc}\",\"environment\":\"${unit}\"}" \
         "https://api.github.com/repos/${repo}/deployments/${dep_id}/statuses" >/dev/null 2>&1 || true
 
+    local ts_human
+    ts_human="$(date '+%Y-%m-%d %H:%M:%S %Z')"
+    local author
+    author="$(git -C "${ROOT_DIR}" log -1 --format='%an' -- deploy/instalacoes.yml 2>/dev/null || git -C "${ROOT_DIR}" log -1 --format='%an' 2>/dev/null || printf 'unknown')"
+    local backup_name
+    backup_name="$(basename "$backup" 2>/dev/null || printf '%s' "$backup")"
+
+    curl -sS --max-time 10 -X POST \
+        -H "Authorization: Bearer ${GITHUB_DEPLOY_TOKEN}" \
+        -H "Accept: application/vnd.github+json" \
+        -H "Content-Type: application/json" \
+        -d "{\"event_type\":\"deploy-report\",\"client_payload\":{\"unit\":\"${unit}\",\"target\":\"${target}\",\"status\":\"${status}\",\"timestamp\":\"${ts_human}\",\"author\":\"${author}\",\"mode\":\"${mode}\",\"backup\":\"${backup_name}\"}}" \
+        "https://api.github.com/repos/${repo}/dispatches" >/dev/null 2>&1 || true
+
     printf '%s' "$current_val" > "$marker_file" 2>/dev/null || true
 }
 
@@ -117,7 +133,7 @@ append_history() {
     local backup="${5:-none}"
     printf '%s | unit=%s | mode=%s | target=%s | status=%s | backup=%s\n' \
         "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$unit" "$mode" "$target" "$status" "$backup" >> "${HISTORY_FILE}"
-    report_github_deployment "$unit" "$target" "$status" || true
+    report_github_deployment "$unit" "$target" "$status" "$mode" "$backup" || true
 }
 
 read_unit_field() {

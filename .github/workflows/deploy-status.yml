@@ -1,0 +1,111 @@
+name: Update Deploy Status
+
+on:
+  repository_dispatch:
+    types: [deploy-report]
+
+permissions:
+  contents: write
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update docs/DEPLOY_STATUS.md
+        env:
+          UNIT: ${{ github.event.client_payload.unit }}
+          TARGET: ${{ github.event.client_payload.target }}
+          STATUS: ${{ github.event.client_payload.status }}
+          TIMESTAMP: ${{ github.event.client_payload.timestamp }}
+          AUTHOR: ${{ github.event.client_payload.author }}
+          MODE: ${{ github.event.client_payload.mode }}
+          BACKUP: ${{ github.event.client_payload.backup }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          doc_path = Path("docs/DEPLOY_STATUS.md")
+          unit = os.environ.get("UNIT", "").strip() or "desconhecida"
+          target = os.environ.get("TARGET", "").strip() or "-"
+          status = os.environ.get("STATUS", "").strip() or "-"
+          ts = os.environ.get("TIMESTAMP", "").strip() or "-"
+          author = os.environ.get("AUTHOR", "").strip() or "-"
+          mode = os.environ.get("MODE", "").strip() or "-"
+          backup = os.environ.get("BACKUP", "").strip() or "none"
+
+          # Shorten image reference for readability
+          short_target = target.split("/")[-1] if "/" in target else target
+          if "@sha256:" in short_target:
+              name_part, sha_part = short_target.split("@sha256:", 1)
+              short_target = f"{name_part}@{sha_part[:12]}"
+
+          current_row = f"| `{unit}` | `{short_target}` | `{status}` | `{ts}` | `{author}` | `{mode}` | `{backup}` |"
+          history_row = f"| `{ts}` | `{unit}` | `{short_target}` | `{status}` | `{author}` | `{mode}` | `{backup}` |"
+
+          current_rows = {}
+          history_rows = []
+
+          if doc_path.exists():
+              section = None
+              for line in doc_path.read_text(encoding="utf-8").splitlines():
+                  if line.startswith("## Estado Actual por Unidade"):
+                      section = "current"
+                      continue
+                  if line.startswith("## Histórico dos Últimos Deploys"):
+                      section = "history"
+                      continue
+                  if not line.startswith("|") or line.startswith("|---") or "Unidade" in line or "aguarda primeiro reporte" in line:
+                      continue
+                  if section == "current":
+                      cols = [c.strip() for c in line.strip("|").split("|")]
+                      if cols:
+                          u_key = cols[0].strip("`")
+                          current_rows[u_key] = line
+                  elif section == "history":
+                      history_rows.append(line)
+
+          current_rows[unit] = current_row
+          history_rows.insert(0, history_row)
+          history_rows = history_rows[:30]
+
+          lines = [
+              "# Estado dos Deploys em Produção",
+              "",
+              "Actualizado automaticamente pelo agente Pull GitOps (`deploy/agent.sh`) sempre que há alteração de versão ou estado numa unidade.",
+              "",
+              "## Estado Actual por Unidade",
+              "",
+              "| Unidade | Versão em Uso | Estado | Data / Hora | Autor | Modo | Backup Pré-Migração |",
+              "|---|---|---|---|---|---|---|",
+          ]
+          for k in sorted(current_rows.keys()):
+              lines.append(current_rows[k])
+
+          lines.extend([
+              "",
+              "## Histórico dos Últimos Deploys",
+              "",
+              "| Data / Hora | Unidade | Versão | Estado | Autor | Modo | Backup |",
+              "|---|---|---|---|---|---|---|",
+          ])
+          lines.extend(history_rows)
+          lines.append("")
+
+          doc_path.write_text("\n".join(lines), encoding="utf-8")
+          PY
+
+      - name: Commit and push updated status
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet docs/DEPLOY_STATUS.md; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git add docs/DEPLOY_STATUS.md
+          git commit -m "docs(deploy): update status for ${{ github.event.client_payload.unit }} (${{ github.event.client_payload.status }})"
+          git push
