@@ -51,7 +51,15 @@
                 <form method="post" action="<?php echo site_url('stock/create'); ?>" class="form-inline">
                     <div class="form-group" style="margin-right:8px;margin-bottom:8px;">
                         <label class="sr-only" for="medicine_name">Medicamento</label>
-                        <input type="text" class="form-control" id="medicine_name" name="medicine_name" placeholder="Medicamento (ex.: Ibuprofeno 400mg)" required maxlength="120">
+                        <select class="form-control" id="medicine_name" name="medicine_name" required>
+                            <option value="">-- Medicamento --</option>
+                            <option value="Paracetamol 500mg">Paracetamol 500mg</option>
+                            <option value="Ibuprofeno 400mg">Ibuprofeno 400mg</option>
+                            <option value="Amoxicilina 500mg">Amoxicilina 500mg</option>
+                            <option value="Soro Fisiológico 0.9%">Soro Fisiológico 0.9%</option>
+                            <option value="Metformina 850mg">Metformina 850mg</option>
+                            <option value="Omeprazol 20mg">Omeprazol 20mg</option>
+                        </select>
                     </div>
                     <div class="form-group" style="margin-right:8px;margin-bottom:8px;">
                         <label class="sr-only" for="batch_code">Lote</label>
@@ -63,7 +71,13 @@
                     </div>
                     <div class="form-group" style="margin-right:8px;margin-bottom:8px;">
                         <label class="sr-only" for="unit">Unidade</label>
-                        <input type="text" class="form-control" id="unit" name="unit" value="Caixa" maxlength="30" style="width:100px;">
+                        <select class="form-control" id="unit" name="unit" required style="width:120px;">
+                            <option value="Caixa" selected>Caixa</option>
+                            <option value="Frasco">Frasco</option>
+                            <option value="Comprimido">Comprimido</option>
+                            <option value="Ampola">Ampola</option>
+                            <option value="Unidade">Unidade</option>
+                        </select>
                     </div>
                     <?php if (in_array('expiry_date', $optional_columns, true)): ?>
                         <div class="form-group" style="margin-right:8px;margin-bottom:8px;">
