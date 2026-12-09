@@ -6,11 +6,12 @@ Actualizado automaticamente pelo agente Pull GitOps (`deploy/agent.sh`) sempre q
 
 | Unidade | Versão em Uso | Estado | Data / Hora | Autor | Modo | Backup Pré-Migração |
 |---|---|---|---|---|---|---|
-| `unidade-teste` | `sis-stock-mini:v1.0.3` | `OK` | `2026-12-08 20:43:52 CAT` | `clesio` | `sync` | `backup_unidade-teste_20261208_204320.sql.gz` |
+| `unidade-teste` | `sis-stock-mini:v1.0.2` | `OK` | `2026-12-09 10:10:02 CAT` | `clesio` | `sync` | `backup_unidade-teste_20261209_100956.sql.gz` |
 
 ## Histórico dos Últimos Deploys
 
 | Data / Hora | Unidade | Versão | Estado | Autor | Modo | Backup |
 |---|---|---|---|---|---|---|
+| `2026-12-09 10:10:02 CAT` | `unidade-teste` | `sis-stock-mini:v1.0.2` | `OK` | `clesio` | `sync` | `backup_unidade-teste_20261209_100956.sql.gz` |
 | `2026-12-08 20:43:52 CAT` | `unidade-teste` | `sis-stock-mini:v1.0.3` | `OK` | `clesio` | `sync` | `backup_unidade-teste_20261208_204320.sql.gz` |
 | `2026-12-08 20:32:27 CAT` | `unidade-teste` | `sis-stock-mini:v1.0.2` | `OK` | `clesio` | `sync` | `backup_unidade-teste_20261208_203222.sql.gz` |
