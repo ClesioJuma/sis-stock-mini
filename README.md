@@ -7,7 +7,7 @@ Mini-aplicação de controlo de lotes de medicamentos construída com a mesma st
 
 | Unidade | Versão em Uso | Estado | Data / Hora | Autor | Modo | Backup Pré-Migração |
 |---|---|---|---|---|---|---|
-| `unidade-teste` | `sis-stock-mini:v1.0.3` | `OK` | `2026-12-09 10:50:39 CAT` | `clesio` | `sync` | `backup_unidade-teste_20261209_105032.sql.gz` |
+| `unidade-teste` | `sis-stock-mini:v1.0.2` | `OK` | `2026-12-09 11:46:26 CAT` | `clesio` | `sync` | `backup_unidade-teste_20261209_114620.sql.gz` |
 
 Histórico completo em [docs/DEPLOY_STATUS.md](docs/DEPLOY_STATUS.md).
 <!-- DEPLOY_STATUS_END -->
