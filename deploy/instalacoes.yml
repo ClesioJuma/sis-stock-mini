@@ -1,6 +1,6 @@
 unidades:
   unidade-teste:
     imagem: ghcr.io/clesiojuma/sis-stock-mini
-    versao: v1.0.3
+    versao: v1.0.2
     digest: ""
     porta: 8095
